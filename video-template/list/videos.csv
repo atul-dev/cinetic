@@ -1,0 +1,4 @@
+file,shape,brand,opening,point_1,picture_1,point_2,picture_2,point_3,picture_3,point_4,picture_4,point_5,picture_5,closing,contact,color,accent,look,logo
+sample-bakery,all,Harbor Bakery,Bread worth *getting up* for,Baked fresh from *5 am*,sunrise,"Sourdough, rolls and *warm pastries*",mosaic,"Order today, collect *tomorrow*",route,,,,,Your corner bakery,harborbakery.example,#1F5C4D,#F2A33A,light,
+sample-tutor,vertical,Bright Steps Tuition,Maths that finally *makes sense*,Small groups of *six*,dots,A clear plan *every week*,growth,First class *₹99*,ripples,,,,,Classes 6 to 10,brightsteps.example,#3B3FA8,#FFC83D,dark,
+sample-hindi,vertical,नीर वाटर,साफ पानी *हर दिन*,घर तक *मुफ्त डिलीवरी*,waves,सुबह *7 बजे* से पहले,sunrise,,,,,,,शुद्ध और समय पर,neerwater.example,#0B6FA4,#FF8A5B,light,

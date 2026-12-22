@@ -1,0 +1,56 @@
+# Makes every video in video-template/list/videos.csv. Actions tab > Make videos from the list > Run workflow.
+name: Make videos from the list
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Names from the "file" column, separated by spaces. Empty makes them all'
+        required: false
+        type: string
+      preview:
+        description: 'Pictures only, to check the words first'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  videos:
+    name: Videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: video-template
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        uses: ./.github/actions/video-template
+
+      - name: Make
+        env:
+          ONLY: ${{ inputs.only }}
+          PREVIEW: ${{ inputs.preview }}
+          WORKERS: '4'
+        run: |
+          args=()
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ "$PREVIEW" = true ]; then args+=(--preview); fi
+          node make.mjs "${args[@]}"
+
+      - name: Attach
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: videos
+          path: video-template/out/
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: ignore

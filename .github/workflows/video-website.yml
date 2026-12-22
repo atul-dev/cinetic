@@ -1,0 +1,55 @@
+# Tests the video template and publishes its website. Publishing starts once Settings > Pages > Source is "GitHub Actions".
+name: Video website
+
+on:
+  push:
+    branches: [main]
+    paths: ['video-template/**', '!video-template/list/**', '.github/workflows/video-website.yml', '.github/actions/video-template/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-website
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and gather
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare
+        uses: ./.github/actions/video-template
+      - name: Test
+        working-directory: video-template
+        run: node --test && node build-site.mjs
+      - name: Attach the website
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: video-template/_site
+      - name: Say how to publish
+        if: ${{ !github.event.repository.has_pages }}
+        run: echo "::notice::The website is ready but not published. Set Settings > Pages > Source to GitHub Actions, then run this workflow again."
+
+  publish:
+    name: Publish
+    needs: build
+    if: ${{ github.event.repository.has_pages }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: site
+        uses: actions/deploy-pages@v5

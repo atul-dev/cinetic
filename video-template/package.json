@@ -1,0 +1,14 @@
+{
+  "name": "video-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sound": "bash sound/fetch.sh && python3 sound/build.py",
+    "videos": "node make.mjs",
+    "site": "node build-site.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "mediabunny": "1.66.8"
+  }
+}

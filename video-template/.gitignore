@@ -1,0 +1,6 @@
+# downloaded or made by the scripts
+node_modules/
+out/
+_site/
+sound/source/
+site/sound/
