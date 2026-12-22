@@ -1,0 +1,61 @@
+# Render a film on a GitHub-hosted runner: Actions tab > Render film > Run workflow.
+# The finished files are attached to the run as an artifact named "film".
+name: Render film
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Python film script, relative to the repository root'
+        required: true
+        default: 'examples/jump/ink.py'
+        type: string
+      args:
+        description: 'Arguments for the script (clear this for examples/loop/cover.py)'
+        required: false
+        default: '--ink Coral'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core libgl1 libegl1 libfontconfig1
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 skia-python==144.1 uharfbuzz==0.57.0 opencv-python-headless==4.12.0.88
+
+      - name: Render
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ARGS: ${{ inputs.args }}
+        run: |
+          # The example scripts write to the current directory, so run them from an empty one.
+          mkdir -p out && cd out
+          read -ra args <<< "$ARGS"
+          python "$GITHUB_WORKSPACE/$SCRIPT" "${args[@]}"
+          ls -lh
+
+      - name: Attach the film
+        uses: actions/upload-artifact@v7
+        with:
+          name: film
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
